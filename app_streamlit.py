@@ -334,32 +334,39 @@ if show_diagnostic:
 
                     # Mostrar Resultados
                     st.markdown("### 📊 Resultados del Análisis")
-                    c1, c2 = st.columns(2)
-                    
+
+                    label = "RIESGO DETECTADO" if res["prediction"] == 1 else "SIN RIESGO"
+                    color = "#ef4444" if res["prediction"] == 1 else "#10b981"
+
+                    # --- FILA 1: Clasificación + Gráfico de probabilidad ---
+                    c1, c2 = st.columns([1, 1.4], gap="medium")
+
                     with c1:
-                        label = "RIESGO DETECTADO" if res["prediction"] == 1 else "SIN RIESGO"
-                        color = "#ef4444" if res["prediction"] == 1 else "#10b981"
-                            
                         st.markdown(f"""
-                            <div class="card" style="text-align:center; border-top: 4px solid {color};">
-                                <p style="font-size:0.9rem; margin:0; color:#475569;">CLASIFICACIÓN</p>
-                                <h1 style="color:{color} !important; margin:10px 0;">{label}</h1>
-                                <p style="font-size:1.2rem; color:#1e293b;">Confianza: {max(res["probabilities"])*100:.2f}%</p>
+                            <div class="card" style="text-align:center; border-top: 4px solid {color}; height:100%;">
+                                <p style="font-size:0.85rem; margin:0; color:#475569; text-transform:uppercase; letter-spacing:1px;">Clasificación</p>
+                                <h1 style="color:{color} !important; margin:12px 0; font-size:1.8rem;">{label}</h1>
+                                <hr style="border-color:#e2e8f0; margin:10px 0;">
+                                <p style="font-size:0.9rem; color:#475569; margin:4px 0;">Confianza del modelo</p>
+                                <p style="font-size:2rem; font-weight:700; color:#1e293b; margin:0;">{max(res["probabilities"])*100:.1f}%</p>
+                                <p style="font-size:0.8rem; color:#94a3b8; margin-top:8px;">Modelo: Random Forest · Exactitud: 88.04%</p>
                             </div>
                             """, unsafe_allow_html=True)
-                    
+
                     with c2:
-                        ai_text = ask_llm(res["prediction"], res["probabilities"], features)
-                        if ai_text:
-                            st.markdown(f'<div class="card"><h3>🤖 Informe IA VitalTalk</h3><p style="font-size:0.9rem;">{ai_text}</p></div>', unsafe_allow_html=True)
-                        else:
-                            st.markdown(get_fallback_ai_response(res["prediction"], res["probabilities"], input_data_json), unsafe_allow_html=True)
-                    
-                    # Gráfico
-                    st.markdown("#### Distribución de Probabilidad")
-                    prob_labels = ["Normal", "Enfermo"]
-                    prob_df = pd.DataFrame({"Estado": prob_labels, "Probabilidad": res["probabilities"]})
-                    st.bar_chart(prob_df.set_index("Estado"))
+                        st.markdown("#### 📉 Distribución de Probabilidad")
+                        prob_labels = ["Normal", "Enfermo"]
+                        prob_df = pd.DataFrame({"Estado": prob_labels, "Probabilidad": res["probabilities"]})
+                        st.bar_chart(prob_df.set_index("Estado"), use_container_width=True)
+
+                    st.markdown("<br>", unsafe_allow_html=True)
+
+                    # --- FILA 2: Informe IA (ancho completo) ---
+                    ai_text = ask_llm(res["prediction"], res["probabilities"], features)
+                    if ai_text:
+                        st.markdown(f'<div class="card"><h3>🤖 Informe IA VitalTalk</h3><p style="font-size:0.9rem; line-height:1.6;">{ai_text}</p></div>', unsafe_allow_html=True)
+                    else:
+                        st.markdown(get_fallback_ai_response(res["prediction"], res["probabilities"], input_data_json), unsafe_allow_html=True)
 
             except Exception as e:
                 st.error(f"Error en el procesamiento: {str(e)}")

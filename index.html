@@ -78,6 +78,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 24px;
+      gap: 12px;
     }
 
     .topbar-left {
@@ -174,6 +175,7 @@
       display: flex;
       flex-direction: column;
       height: calc(100vh - 56px);
+      overflow: hidden;
       position: relative;
     }
 
@@ -1170,6 +1172,36 @@
       font-size: 1.25rem;
     }
 
+    /* Mini-tabs de gráficas */
+    .chart-tab {
+      background: none;
+      border: 1.5px solid var(--gray-200);
+      color: var(--gray-500);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chart-tab:hover {
+      border-color: var(--teal-500);
+      color: var(--teal-700);
+      background: var(--teal-50);
+    }
+
+    .chart-tab.active {
+      background: var(--teal-50);
+      border-color: var(--teal-500);
+      color: var(--teal-700);
+      box-shadow: 0 2px 8px rgba(0, 188, 212, 0.15);
+    }
+
     /* BLOQUE 6 - CONCLUSIÓN CARD */
     .conclusion-card {
       background: linear-gradient(135deg, #E0F7FA, #F0F9FF);
@@ -1363,15 +1395,20 @@
   <!-- 📌 TOPBAR -->
   <header class="topbar">
     <div class="topbar-left">
-      <span class="stethoscope-icon">🔬</span>
+      <span class="stethoscope-icon">🩺</span>
       <span class="brand-title">Vital<span style="color: var(--teal-500)">Talk</span></span>
       <span class="brand-version">v2.5</span>
     </div>
     
-    <div class="topbar-center">
+    <div class="topbar-center" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <!-- Chip del motor -->
+      <div style="display:flex; align-items:center; gap:6px; background:#E0F7FA; color:#0097A7; font-size:0.78rem; font-weight:700; padding:5px 14px; border-radius:20px; border:1px solid #B2EBF2; letter-spacing:0.3px; white-space:nowrap;">
+        🧠 Random Forest &nbsp;·&nbsp; 88.04% precisión
+      </div>
+      <!-- Tabs de navegación -->
       <div class="tab-container">
-        <button class="tab-btn active" id="tab-analysis" onclick="showTab('analysis')">🫀 Análisis Paciente</button>
-        <button class="tab-btn" id="tab-comparison" onclick="showTab('comparison')">📊 Comparativa de Modelos</button>
+        <button class="tab-btn active" id="tab-analysis" onclick="showTab('analysis')">🫀 Análisis</button>
+        <button class="tab-btn" id="tab-comparison" onclick="showTab('comparison')">📊 Modelos</button>
       </div>
     </div>
 
@@ -1405,7 +1442,7 @@
               <label class="field-label" for="age">Edad</label>
               <div class="number-input-container">
                 <button type="button" class="btn-step" id="btn-age-dec" onclick="stepValue('age', -1)">−</button>
-                <input type="number" id="age" value="45" min="18" max="100" readonly>
+                <input type="number" id="age" value="45" min="18" max="100" oninput="clampValue('age')">
                 <button type="button" class="btn-step" id="btn-age-inc" onclick="stepValue('age', 1)">+</button>
               </div>
             </div>
@@ -1427,7 +1464,7 @@
               <label class="field-label" for="rbp">Presión Arterial (mmHg)</label>
               <div class="number-input-container">
                 <button type="button" class="btn-step" id="btn-rbp-dec" onclick="stepValue('rbp', -1)">−</button>
-                <input type="number" id="rbp" value="120" min="80" max="200" readonly>
+                <input type="number" id="rbp" value="120" min="80" max="200" oninput="clampValue('rbp')">
                 <button type="button" class="btn-step" id="btn-rbp-inc" onclick="stepValue('rbp', 1)">+</button>
               </div>
             </div>
@@ -1436,7 +1473,7 @@
               <label class="field-label" for="mhr">FC Máxima Alcanzada</label>
               <div class="number-input-container">
                 <button type="button" class="btn-step" id="btn-mhr-dec" onclick="stepValue('mhr', -1)">−</button>
-                <input type="number" id="mhr" value="150" min="60" max="220" readonly>
+                <input type="number" id="mhr" value="150" min="60" max="220" oninput="clampValue('mhr')">
                 <button type="button" class="btn-step" id="btn-mhr-inc" onclick="stepValue('mhr', 1)">+</button>
               </div>
             </div>
@@ -1450,7 +1487,7 @@
               <label class="field-label" for="chol">Colesterol (mg/dl)</label>
               <div class="number-input-container">
                 <button type="button" class="btn-step" id="btn-chol-dec" onclick="stepValue('chol', -1)">−</button>
-                <input type="number" id="chol" value="200" min="100" max="400" readonly>
+                <input type="number" id="chol" value="200" min="100" max="400" oninput="clampValue('chol')">
                 <button type="button" class="btn-step" id="btn-chol-inc" onclick="stepValue('chol', 1)">+</button>
               </div>
             </div>
@@ -1618,7 +1655,7 @@
     </div>
 
     <!-- 📊 COMPARATIVA DE MODELOS (PANTALLA COMPLETA) -->
-    <div id="comparison-view" style="display: none; padding: 32px; background: var(--bg); overflow: auto; flex: 1;">
+    <div id="comparison-view" style="display: none; padding: 32px 40px 60px 40px; background: var(--bg); min-height: calc(100vh - 56px); width: 100%;">
       
       <!-- Botón para volver -->
       <button class="btn-back" onclick="showTab('analysis')">
@@ -1708,112 +1745,133 @@
         </div>
       </div>
 
-      <!-- BLOQUE 3 Y 4 — Layout de Gráficos de Alto Nivel -->
-      <div class="scientific-grid">
-        
-        <!-- Gráfica 1: Comparativa de Exactitud -->
-        <div class="scientific-card">
-          <div class="scientific-card-title">Exactitud por Modelo · Meta del Taller: 88%</div>
-          <div style="position: relative; height: 320px; width: 100%;">
-            <canvas id="accuracyComparisonChart"></canvas>
-          </div>
-          <div class="graph-desc">Comparativa del porcentaje de aciertos en el conjunto de prueba para los 5 modelos de aprendizaje automático entrenados.</div>
+      <!-- BLOQUES 3 Y 4 — Gráficas con tabs de navegación -->
+      <div class="scientific-card" style="margin-bottom: 28px;">
+
+        <!-- Mini-tabs para cambiar entre gráficas -->
+        <div style="display:flex; gap:8px; margin-bottom:20px; border-bottom:2px solid var(--gray-100); padding-bottom:12px; flex-wrap:wrap;">
+          <button class="chart-tab active" id="ctab-accuracy" onclick="switchChart('accuracy')">
+            📊 Exactitud por Modelo
+          </button>
+          <button class="chart-tab" id="ctab-learning" onclick="switchChart('learning')">
+            📈 Curva de Aprendizaje
+          </button>
+          <button class="chart-tab" id="ctab-confusion" onclick="switchChart('confusion')">
+            🔲 Matriz de Confusión
+          </button>
         </div>
 
-        <!-- Gráfica 2: Curva de Aprendizaje de Random Forest -->
-        <div class="scientific-card">
+        <!-- PANEL: Exactitud por Modelo -->
+        <div id="chart-panel-accuracy">
+          <div class="scientific-card-title">Exactitud por Modelo · Meta del Taller: 88%</div>
+          <div style="position: relative; height: 420px; width: 100%;">
+            <canvas id="accuracyComparisonChart"></canvas>
+          </div>
+          <div class="graph-desc" style="margin-top:12px;">Comparativa del porcentaje de aciertos en el conjunto de prueba para los 5 modelos de aprendizaje automático entrenados. La línea roja punteada indica la meta del 88%.</div>
+        </div>
+
+        <!-- PANEL: Curva de Aprendizaje -->
+        <div id="chart-panel-learning" style="display:none;">
           <div class="scientific-card-title">Curva de Aprendizaje · Random Forest (Validación Cruzada CV=5)</div>
-          <div style="position: relative; height: 320px; width: 100%;">
+          <div style="position: relative; height: 420px; width: 100%;">
             <canvas id="learningCurveChart"></canvas>
           </div>
-          <div class="graph-desc">La curva de validación converge hacia el 88% a medida que aumentan los registros de entrenamiento, indicando un modelo estable sin sobreajuste severo.</div>
+          <div class="graph-desc" style="margin-top:12px;">La curva de validación converge hacia el 88% a medida que aumentan los registros de entrenamiento, indicando un modelo estable sin sobreajuste severo.</div>
+        </div>
+
+        <!-- PANEL: Matriz de Confusión -->
+        <div id="chart-panel-confusion" style="display:none;">
+          <div class="scientific-card-title">Matriz de Confusión · Random Forest · Conjunto de Prueba (20%)</div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start; justify-content:center; margin-top:16px;">
+
+            <!-- Tabla de la matriz -->
+            <div class="confusion-matrix" style="margin:0;">
+              <div class="cm-axis-y">Valor Real</div>
+              <table class="cm-table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th class="cm-pred-label">Pred: Sano</th>
+                    <th class="cm-pred-label">Pred: Enfermo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cm-real-label">Real: Sano</td>
+                    <td class="cm-cell cm-tn">72<br><span>Verdadero Negativo</span></td>
+                    <td class="cm-cell cm-fp">13<br><span>Falso Positivo</span></td>
+                  </tr>
+                  <tr>
+                    <td class="cm-real-label">Real: Enfermo</td>
+                    <td class="cm-cell cm-fn">9<br><span>Falso Negativo</span></td>
+                    <td class="cm-cell cm-tp">90<br><span>Verdadero Positivo</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="cm-axis-x">Valor Predicho</div>
+            </div>
+
+            <!-- Métricas al lado -->
+            <div style="display:flex; flex-direction:column; gap:12px; min-width:200px; justify-content:center;">
+              <div style="font-size:0.72rem; font-weight:700; color:var(--gray-400); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Métricas Derivadas</div>
+              <div class="metric-chip teal" style="padding:16px 20px;">
+                <span class="metric-chip-label">Exactitud</span>
+                <span class="metric-chip-val">88.04%</span>
+              </div>
+              <div class="metric-chip green" style="padding:16px 20px;">
+                <span class="metric-chip-label">Precisión</span>
+                <span class="metric-chip-val">87.4%</span>
+              </div>
+              <div class="metric-chip blue" style="padding:16px 20px;">
+                <span class="metric-chip-label">Sensibilidad (Recall)</span>
+                <span class="metric-chip-val">90.9%</span>
+              </div>
+              <div class="metric-chip purple" style="padding:16px 20px;">
+                <span class="metric-chip-label">Especificidad</span>
+                <span class="metric-chip-val">84.7%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="graph-desc" style="margin-top:20px; text-align:center;">
+            Total de predicciones en test: 184 registros · TP=90 · TN=72 · FP=13 · FN=9
+          </div>
         </div>
 
       </div>
 
-      <!-- BLOQUE 5 — Matriz de Confusión -->
-      <div class="scientific-grid-split">
-        
-        <div class="scientific-card" style="display: flex; flex-direction: column; justify-content: center;">
-          <div class="scientific-card-title">Matriz de Confusión · Random Forest · Conjunto de Prueba (20%)</div>
-          
-          <div class="confusion-matrix">
-            <div class="cm-axis-y">Valor Real</div>
-            <table class="cm-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th class="cm-pred-label">Pred: Sano</th>
-                  <th class="cm-pred-label">Pred: Enfermo</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cm-real-label">Real: Sano</td>
-                  <td class="cm-cell cm-tn">72<br><span>Verdadero Negativo</span></td>
-                  <td class="cm-cell cm-fp">13<br><span>Falso Positivo</span></td>
-                </tr>
-                <tr>
-                  <td class="cm-real-label">Real: Enfermo</td>
-                  <td class="cm-cell cm-fn">9<br><span>Falso Negativo</span></td>
-                  <td class="cm-cell cm-tp">90<br><span>Verdadero Positivo</span></td>
-                </tr>
-              </tbody>
-            </table>
-            <div class="cm-axis-x">Valor Predicho</div>
-          </div>
-
-          <!-- Métricas Derivadas -->
-          <div class="metrics-container">
-            <div class="metric-chip teal">
-              <span class="metric-chip-label">Exactitud:</span>
-              <span class="metric-chip-val">88.04%</span>
-            </div>
-            <div class="metric-chip green">
-              <span class="metric-chip-label">Precisión:</span>
-              <span class="metric-chip-val">87.4%</span>
-            </div>
-            <div class="metric-chip blue">
-              <span class="metric-chip-label">Sensibilidad (Recall):</span>
-              <span class="metric-chip-val">90.9%</span>
-            </div>
-            <div class="metric-chip purple">
-              <span class="metric-chip-label">Especificidad:</span>
-              <span class="metric-chip-val">84.7%</span>
-            </div>
-          </div>
+      <!-- BLOQUE 6 — Conclusión Técnica -->
+      <div class="conclusion-card">
+        <div class="conclusion-title">
+          <span>🏆</span> Conclusión del Entrenamiento
         </div>
-
-        <!-- BLOQUE 6 — Conclusión Técnica -->
-        <div class="conclusion-card" style="margin-top: 0; display: flex; flex-direction: column; justify-content: center;">
-          <div class="conclusion-title">
-            <span>🏆</span> Conclusión del Entrenamiento
+        <div class="conclusion-body">
+          <p>
+            <strong>Random Forest</strong> fue seleccionado como el modelo óptimo para VitalTalk con una exactitud del <strong>88.04%</strong>, superando la meta establecida del 88%. Este modelo opera mediante el consenso de múltiples árboles de decisión: cada árbol emite un "voto" y el resultado final es el promedio ponderado de todos los votos, lo que lo hace más robusto y menos propenso al sobreajuste que un árbol individual.
+          </p>
+          <div class="conclusion-params">
+            · n_estimators = 100 árboles<br>
+            · División: 80% entrenamiento / 20% prueba<br>
+            · random_state = 42 (reproducibilidad garantizada)<br>
+            · Variables procesadas: 11 características cardiovasculares<br>
+            · Dataset: heart.csv (918 registros clínicos)
           </div>
-          <div class="conclusion-body">
-            <p>
-              <strong>Random Forest</strong> fue seleccionado como el modelo óptimo para VitalTalk con una exactitud del <strong>88.04%</strong>, superando la meta establecida del 88%. Este modelo opera mediante el consenso de múltiples árboles de decisión: cada árbol emite un "voto" y el resultado final es el promedio ponderado de todos los votos, lo que lo hace más robusto y menos propenso al sobreajuste que un árbol individual.
-            </p>
-            <div class="conclusion-params">
-              · n_estimators = 100 árboles<br>
-              · División: 80% entrenamiento / 20% prueba<br>
-              · random_state = 42 (reproducibilidad garantizada)<br>
-              · Variables procesadas: 11 características<br>
-              · Dataset: heart.csv (918 registros clínicos)
-            </div>
-            <p style="font-size:0.8rem; color: var(--teal-700); font-weight: 600; margin-top:14px; display:flex; align-items:center; gap:6px;">
-              <span>✓</span> Este modelo está activo en el motor de análisis de VitalTalk v2.5
-            </p>
-          </div>
+          <p style="font-size:0.8rem; color:var(--teal-700); font-weight:600; margin-top:14px; display:flex; align-items:center; gap:6px;">
+            <span>✓</span> Este modelo está activo en el motor de análisis de VitalTalk v2.5
+          </p>
         </div>
-
       </div>
 
     </div>
 
   </div>
-
   <script>
-    // --- CONTROL DE PESTAÑAS (TABS) ---
+    // ============================================================
+    // VITALTALK v2.5 — MOTOR DE INTERFAZ CLÍNICA
+    // ============================================================
+
+    // --- CONTROL DE PESTAÑAS PRINCIPALES (TABS) ---
     function showTab(tabName) {
       const mainGrid = document.getElementById('main-app-grid');
       const compView = document.getElementById('comparison-view');
@@ -1825,16 +1883,33 @@
         compView.style.display = 'none';
         tabAnalysis.classList.add('active');
         tabComparison.classList.remove('active');
+        // Restaurar scroll bloqueado para la vista de análisis
+        document.body.style.overflow = 'hidden';
+        document.querySelector('.app-container').style.height = 'calc(100vh - 56px)';
+        document.querySelector('.app-container').style.overflow = 'hidden';
       } else {
         mainGrid.style.display = 'none';
         compView.style.display = 'block';
         tabAnalysis.classList.remove('active');
         tabComparison.classList.add('active');
-        
-        // Renderizar los gráficos científicos al mostrar la comparativa
-        setTimeout(() => {
-          renderComparisonCharts();
-        }, 100);
+        // Liberar scroll para la vista comparativa
+        document.body.style.overflow = 'auto';
+        document.querySelector('.app-container').style.height = 'auto';
+        document.querySelector('.app-container').style.overflow = 'visible';
+        setTimeout(() => { renderComparisonCharts(); }, 100);
+      }
+    }
+
+    // --- MINI-TABS DE GRÁFICAS ---
+    function switchChart(name) {
+      ['accuracy', 'learning', 'confusion'].forEach(id => {
+        document.getElementById('chart-panel-' + id).style.display = 'none';
+        document.getElementById('ctab-' + id).classList.remove('active');
+      });
+      document.getElementById('chart-panel-' + name).style.display = 'block';
+      document.getElementById('ctab-' + name).classList.add('active');
+      if (name === 'accuracy' || name === 'learning') {
+        setTimeout(() => { renderComparisonCharts(); }, 50);
       }
     }
 
@@ -1875,6 +1950,19 @@
 
     // Inicializar estado de botones demográficos
     Object.keys(limits).forEach(updateButtonStates);
+
+    // Validar rango cuando el usuario escribe directamente
+    function clampValue(id) {
+      const input = document.getElementById(id);
+      const limit = limits[id];
+      let val = parseInt(input.value, 10);
+      // Mientras escribe puede estar vacío o incompleto — solo corregir si es un número válido
+      if (!isNaN(val)) {
+        if (val < limit.min) input.value = limit.min;
+        if (val > limit.max) input.value = limit.max;
+      }
+      updateButtonStates(id);
+    }
 
     // --- SLIDER INTERACTIVO DE OLDPEAK ---
     function updateOldpeakDisplay() {
@@ -2374,7 +2462,9 @@
 
         // Títulos principales
         const sexName = sexVal === 'M' ? 'Masculino' : 'Femenino';
-        document.getElementById('report-subtitle').textContent = `ESTADO: ${prediction === 1 ? 'RIESGO DETECTADO' : 'SIN RIESGO APARENTE'}`;
+        const statusColor = prediction === 1 ? '#EF4444' : '#10B981';
+        const statusLabel = prediction === 1 ? 'RIESGO DETECTADO' : 'SIN RIESGO APARENTE';
+        document.getElementById('report-subtitle').innerHTML = `ESTADO: <strong style="color:${statusColor};">${statusLabel}</strong>`;
         document.getElementById('report-meta-text').textContent = `Analizado para: ${sexName}, ${ageVal} años | Confianza: ${confidence.toFixed(2)}%`;
 
         // Generar y RENDERIZAR CORRECTAMENTE EL HTML (CORRIGE EL BUG DEL CÓDIGO HTML EN TEXTO PLANO)

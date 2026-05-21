@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, send_file
+from flask import Flask, request, jsonify, send_file, make_response
 import pickle
 import numpy as np
 
@@ -12,7 +12,11 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return send_file("index.html")
+    response = make_response(send_file("index.html"))
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
 
 @app.route("/predict", methods=["POST"])
 def predict():
