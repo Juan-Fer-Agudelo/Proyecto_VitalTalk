@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VitalTalk - Sistema de Apoyo Clínico Cardiovascular</title>
+  
+  <!-- Tipografía Profesional Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Gráficos Científicos Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* 🎨 SISTEMA DE DISEÑO ESPECIFICADO */
+    :root {
+      /* Marca principal */
+      --teal-500:   #00BCD4;
+      --teal-600:   #0097A7;
+      --teal-700:   #00838F;
+      --teal-100:   #B2EBF2;
+      --teal-50:    #E0F7FA;
+
+      /* Neutros clínicos */
+      --white:      #FFFFFF;
+      --gray-50:    #F8FAFB;
+      --gray-100:   #F0F4F8;
+      --gray-200:   #E2E8F0;
+      --gray-300:   #CBD5E1;
+      --gray-400:   #94A3B8;
+      --gray-500:   #64748B;
+      --gray-700:   #334155;
+      --gray-900:   #0F172A;
+
+      /* Estados clínicos */
+      --green-500:  #10B981;
+      --green-100:  #D1FAE5;
+      --amber-500:  #F59E0B;
+      --amber-100:  #FEF3C7;
+      --red-500:    #EF4444;
+      --red-100:    #FEE2E2;
+      --red-700:    #B91C1C;
+
+      /* Superficies */
+      --surface:    #FFFFFF;
+      --bg:         #F0F4F8;
+      --border:     #E2E8F0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(160deg, #F0F4F8 0%, #E0F7FA 100%);
+      color: var(--gray-900);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 📌 TOPBAR STICKY */
+    .topbar {
+      height: 56px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stethoscope-icon {
+      font-size: 1.5rem;
+      color: var(--teal-600);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--teal-600);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-version {
+      background: var(--gray-100);
+      color: var(--gray-500);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+    }
+
+    .tab-container {
+      display: flex;
+      gap: 6px;
+      background: var(--gray-100);
+      padding: 4px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--gray-500);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--teal-700);
+      box-shadow: 0 2px 4px rgba(0, 188, 212, 0.08);
+      border: 1px solid rgba(0, 188, 212, 0.1);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-chip {
+      background: var(--white);
+      border: 1px solid var(--teal-500);
+      color: var(--gray-700);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+      transition: all 0.2s ease;
+    }
+
+    .user-chip:hover {
+      background: var(--teal-50);
+      transform: translateY(-1px);
+    }
+
+    /* 🧱 ESTRUCTURA GLOBAL DE LA APP (GRID) */
+    .app-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 56px);
+      position: relative;
+    }
+
+    .app-grid {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .panel {
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 📋 PANEL IZQUIERDO: FORMULARIO */
+    .panel-form {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* 📊 PANEL CENTRAL: RESULTADOS Y GRÁFICAS */
+    .panel-main {
+      background: var(--gray-50);
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* 📄 PANEL DERECHO: INFORME */
+    .panel-report {
+      padding: 24px;
+    }
+
+    /* Cabeceras de Paneles */
+    .panel-header {
+      margin-bottom: 20px;
+    }
+
+    .panel-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--teal-700);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-header p {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+
+    /* Separadores de sección en Formulario */
+    .form-section {
+      margin-bottom: 24px;
+    }
+
+    .form-section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .form-section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    /* Labels de inputs */
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    /* Inputs y Selects */
+    .field-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--gray-900);
+      background: var(--gray-50);
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--teal-500);
+      box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.12);
+      background: var(--white);
+    }
+
+    select.field-input {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+      padding-right: 36px;
+    }
+
+    /* Contenedor especial para botones +/- */
+    .number-input-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 2px 4px;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+
+    .number-input-container:focus-within {
+      border-color: var(--teal-500);
+      box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.12);
+      background: var(--white);
+    }
+
+    .number-input-container input {
+      border: none !important;
+      background: transparent !important;
+      text-align: center;
+      box-shadow: none !important;
+      flex: 1;
+      padding: 8px 0;
+      font-family: 'DM Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--gray-900);
+      outline: none;
+    }
+
+    /* Botones de incremento/decremento */
+    .btn-step {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: none;
+      background: var(--teal-50);
+      color: var(--teal-700);
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .btn-step:hover {
+      background: var(--teal-100);
+      color: var(--teal-700);
+    }
+
+    .btn-step:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Slider de Oldpeak */
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-input {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--gray-200);
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .slider-input::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--teal-500);
+      border: 2px solid var(--white);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.1s;
+    }
+
+    .slider-input::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: var(--teal-600);
+    }
+
+    .value-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--teal-700);
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 42px;
+      text-align: center;
+    }
+
+    /* Botón de análisis principal */
+    .btn-analyze {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--teal-500), var(--teal-600));
+      color: var(--white);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 188, 212, 0.35);
+      transition: all 0.2s ease;
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-analyze:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 188, 212, 0.45);
+      background: linear-gradient(135deg, var(--teal-600), var(--teal-700));
+    }
+
+    .btn-analyze:disabled {
+      transform: none;
+      opacity: 0.7;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Acordeón de Protocolo */
+    .protocol-accordion {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--gray-50);
+      overflow: hidden;
+    }
+
+    .protocol-trigger {
+      width: 100%;
+      padding: 12px 16px;
+      background: none;
+      border: none;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .protocol-trigger::after {
+      content: "▼";
+      font-size: 0.7rem;
+      color: var(--gray-400);
+      transition: transform 0.2s;
+    }
+
+    .protocol-accordion.active .protocol-trigger::after {
+      transform: rotate(180deg);
+    }
+
+    .protocol-content {
+      padding: 0 16px 16px 16px;
+      display: none;
+    }
+
+    .protocol-accordion.active .protocol-content {
+      display: block;
+    }
+
+    .protocol-list {
+      list-style: none;
+    }
+
+    .protocol-list li {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .protocol-list li::before {
+      content: "•";
+      color: var(--teal-500);
+      font-weight: bold;
+    }
+
+    /* 📊 TARJETA DE CLASIFICACIÓN PRINCIPAL */
+    .result-card {
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 24px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .result-card.safe {
+      border-top: 5px solid var(--green-500);
+    }
+
+    .result-card.risk {
+      border-top: 5px solid var(--red-500);
+    }
+
+    .result-empty {
+      color: var(--gray-400);
+    }
+
+    .result-empty-icon {
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+      animation: beat 2s infinite ease-in-out;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .result-empty-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gray-500);
+    }
+
+    .result-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .result-safe {
+      font-family: 'Inter', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--green-500);
+      letter-spacing: -0.5px;
+      margin: 10px 0;
+    }
+
+    .result-risk {
+      font-family: 'Inter', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--red-500);
+      letter-spacing: -0.5px;
+      margin: 10px 0;
+    }
+
+    .result-confidence {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    /* Barra de Confianza */
+    .confidence-bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--gray-200);
+      border-radius: 5px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .confidence-bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
+    }
+
+    .confidence-bar-fill.safe {
+      background: var(--green-500);
+    }
+
+    .confidence-bar-fill.risk {
+      background: var(--red-500);
+    }
+
+    /* Gráfica de Distribución */
+    .chart-card {
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      padding: 24px;
+    }
+
+    .chart-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gray-700);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* 📄 PANEL DERECHO: INFORME CLÍNICO */
+    .report-panel-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .report-empty-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      color: var(--gray-400);
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .report-empty-placeholder-icon {
+      font-size: 3rem;
+      opacity: 0.5;
+      margin-bottom: 12px;
+    }
+
+    .report-empty-placeholder-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      margin-bottom: 4px;
+    }
+
+    .report-empty-placeholder-text {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      line-height: 1.5;
+      max-width: 250px;
+    }
+
+    .report-active-content {
+      display: none;
+    }
+
+    .report-header-desc {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      margin-top: 4px;
+    }
+
+    .report-section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0 8px 0;
+      border-bottom: 2px solid var(--teal-50);
+      margin-bottom: 12px;
+      margin-top: 20px;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--teal-700);
+      text-transform: uppercase;
+    }
+
+    .section-icon {
+      font-size: 0.9rem;
+    }
+
+    .finding-item {
+      display: flex;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .finding-warning {
+      background: #FFFBEB;
+      border-left: 3px solid var(--amber-500);
+      color: #78350F;
+    }
+
+    .finding-danger {
+      background: #FEF2F2;
+      border-left: 3px solid var(--red-500);
+      color: #7F1D1D;
+    }
+
+    .finding-safe {
+      background: #F0FDF4;
+      border-left: 3px solid var(--green-500);
+      color: #064E3B;
+    }
+
+    .finding-info {
+      background: var(--teal-50);
+      border-left: 3px solid var(--teal-500);
+      color: #003D4D;
+    }
+
+    .finding-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .finding-title {
+      font-weight: 700;
+    }
+
+    /* Caja de recomendación */
+    .recommendation-box {
+      background: linear-gradient(135deg, var(--teal-50), var(--teal-100));
+      border: 1.5px solid var(--teal-500);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 24px;
+      box-shadow: 0 2px 4px rgba(0, 188, 212, 0.05);
+    }
+
+    .recommendation-header {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--teal-700);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .recommendation-text {
+      font-size: 0.9rem;
+      color: var(--gray-900);
+      line-height: 1.6;
+    }
+
+    .recommendation-text strong {
+      color: var(--teal-700);
+    }
+
+    /* Disclaimer final */
+    .disclaimer {
+      margin-top: 24px;
+      padding: 12px;
+      background: var(--gray-50);
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: var(--gray-400);
+      text-align: center;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+    }
+
+    /* 🎨 ESTILOS DE LA PESTAÑA COMPARATIVA INTERACTIVA */
+    .btn-back {
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--teal-700);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .btn-back:hover {
+      background: var(--gray-50);
+      border-color: var(--teal-500);
+      color: var(--teal-600);
+      transform: translateX(-2px);
+    }
+
+    .comparison-header {
+      margin-bottom: 28px;
+    }
+
+    .comparison-header h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      letter-spacing: -0.5px;
+    }
+
+    .comparison-header p {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+
+    /* BLOQUE 1 - BANNER MEJOR MODELO */
+    .best-model-banner {
+      background: linear-gradient(135deg, #0097A7, #00BCD4);
+      border-radius: 16px;
+      padding: 28px 32px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 30px rgba(0, 188, 212, 0.35);
+      margin-bottom: 28px;
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .banner-trophy {
+      font-size: 3rem;
+    }
+
+    .banner-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .banner-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 4px 0;
+      letter-spacing: -0.5px;
+    }
+
+    .banner-sub {
+      font-size: 0.88rem;
+      opacity: 0.85;
+    }
+
+    .banner-center {
+      font-family: 'DM Mono', monospace;
+      font-size: 3.5rem;
+      font-weight: 700;
+    }
+
+    .banner-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .banner-meta-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .banner-params-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      opacity: 0.8;
+    }
+
+    /* BLOQUE 2 - GRID CARDS MODELOS */
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .model-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      border: 2px solid #E2E8F0;
+      text-align: center;
+      transition: all 0.2s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .model-card.mejor {
+      border-color: #00BCD4;
+      box-shadow: 0 4px 20px rgba(0, 188, 212, 0.2);
+    }
+
+    .model-card.mejor::before {
+      content: '★ MEJOR';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #00BCD4;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      z-index: 10;
+    }
+
+    .model-card-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .model-card-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+      min-height: 2.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .model-card-acc {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: auto;
+      margin-bottom: 10px;
+    }
+
+    .model-card-progress {
+      width: 100%;
+      height: 6px;
+      background: var(--gray-100);
+      border-radius: 3px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .model-card-progress-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .model-card-badge {
+      display: inline-flex;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+
+    .model-card-badge.success {
+      background: var(--green-100);
+      color: #065F46;
+    }
+
+    .model-card-badge.meta {
+      background: var(--gray-100);
+      color: var(--gray-500);
+    }
+
+    /* BLOQUES DE GRÁFICOS Y ANÁLISIS */
+    .scientific-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .scientific-grid-split {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .scientific-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      padding: 24px;
+    }
+
+    .scientific-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid var(--gray-100);
+      padding-bottom: 10px;
+    }
+
+    .graph-desc {
+      font-size: 0.78rem;
+      color: var(--gray-400);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    /* BLOQUE 5 - CONFUSION MATRIX RENDER */
+    .confusion-matrix {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 20px auto;
+      max-width: 420px;
+    }
+
+    .cm-table {
+      border-collapse: separate;
+      border-spacing: 6px;
+      width: 100%;
+    }
+
+    .cm-pred-label, .cm-real-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 6px 10px;
+    }
+
+    .cm-pred-label {
+      text-align: center;
+    }
+
+    .cm-cell {
+      width: 120px;
+      height: 90px;
+      text-align: center;
+      vertical-align: middle;
+      border-radius: 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      padding: 10px;
+      transition: all 0.2s;
+    }
+
+    .cm-cell:hover {
+      transform: scale(1.03);
+    }
+
+    .cm-cell span {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      margin-top: 4px;
+      opacity: 0.8;
+    }
+
+    .cm-tp { background: #D1FAE5; color: #065F46; border: 2px solid #10B981; }
+    .cm-tn { background: #DBEAFE; color: #1E3A8A; border: 2px solid #60A5FA; }
+    .cm-fp { background: #FEF3C7; color: #78350F; border: 2px solid #F59E0B; }
+    .cm-fn { background: #FEE2E2; color: #7F1D1D; border: 2px solid #EF4444; }
+    
+    .cm-axis-x, .cm-axis-y {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Métrica Chips */
+    .metrics-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+      width: 100%;
+    }
+
+    .metric-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      transition: all 0.2s ease;
+    }
+
+    .metric-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 188, 212, 0.1);
+    }
+
+    .metric-chip.teal { background: #E0F7FA; color: #00838F; border: 1px solid #B2EBF2; }
+    .metric-chip.green { background: #E6FDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .metric-chip.blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .metric-chip.purple { background: #FAF5FF; color: #6B21A8; border: 1px solid #E9D5FF; }
+
+    .metric-chip-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.85;
+    }
+
+    .metric-chip-val {
+      font-family: 'DM Mono', monospace;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    /* BLOQUE 6 - CONCLUSIÓN CARD */
+    .conclusion-card {
+      background: linear-gradient(135deg, #E0F7FA, #F0F9FF);
+      border: 1.5px solid #00BCD4;
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-top: 28px;
+    }
+
+    .conclusion-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0097A7;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conclusion-body {
+      font-size: 0.9rem;
+      color: #334155;
+      line-height: 1.7;
+    }
+
+    .conclusion-params {
+      margin-top: 14px;
+      padding: 14px 18px;
+      background: white;
+      border-radius: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      color: #0097A7;
+      line-height: 1.8;
+      border-left: 3px solid #00BCD4;
+    }
+
+    /* 📱 RESPONSIVIDAD */
+    @media (min-width: 1024px) {
+      body {
+        overflow: hidden;
+      }
+      .app-grid {
+        display: grid;
+        grid-template-columns: 320px 1fr 380px;
+        height: calc(100vh - 56px);
+        overflow-y: hidden;
+      }
+      .panel {
+        height: 100%;
+        overflow-y: auto;
+      }
+      .panel-form {
+        border-right: 1px solid var(--border);
+        border-bottom: none;
+      }
+      .panel-main {
+        border-bottom: none;
+      }
+      .panel-report {
+        border-left: 1px solid var(--border);
+      }
+      .models-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .scientific-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .scientific-grid-split {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    /* Pantallas de escritorio medianas para acomodar chips de métricas de forma segura */
+    @media (min-width: 1024px) and (max-width: 1200px) {
+      .metrics-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .app-grid {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        height: calc(100vh - 56px);
+        overflow-y: hidden;
+      }
+      .panel {
+        height: 100%;
+        overflow-y: auto;
+      }
+      .panel-form {
+        border-right: 1px solid var(--border);
+        border-bottom: none;
+      }
+      .panel-main {
+        border-bottom: none;
+      }
+      .panel-report {
+        grid-column: span 2;
+        border-top: 1px solid var(--border);
+      }
+      .models-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .scientific-grid {
+        grid-template-columns: 1fr;
+      }
+      .scientific-grid-split {
+        grid-template-columns: 1fr;
+      }
+      .metrics-container {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 767px) {
+      .topbar-users {
+        display: none;
+      }
+      .app-grid {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        height: auto;
+      }
+      .panel {
+        height: auto;
+        overflow-y: visible;
+      }
+      .models-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .scientific-grid {
+        grid-template-columns: 1fr;
+      }
+      .scientific-grid-split {
+        grid-template-columns: 1fr;
+      }
+      .metrics-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .best-model-banner {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+      }
+      .banner-right {
+        align-items: center;
+      }
+    }
+
+    /* Soporte adicional para dispositivos móviles pequeños */
+    @media (max-width: 480px) {
+      .cm-cell {
+        width: 90px;
+        height: 70px;
+        font-size: 1.3rem;
+        padding: 6px;
+      }
+      .cm-cell span {
+        font-size: 0.55rem;
+      }
+      .cm-real-label {
+        font-size: 0.65rem;
+        padding: 4px;
+      }
+      .cm-pred-label {
+        font-size: 0.65rem;
+        padding: 4px;
+      }
+      .models-grid {
+        grid-template-columns: 1fr;
+      }
+      .best-model-banner {
+        padding: 20px;
+      }
+      .banner-title {
+        font-size: 1.4rem;
+      }
+      .banner-center {
+        font-size: 2.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 📌 TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="stethoscope-icon">🔬</span>
+      <span class="brand-title">Vital<span style="color: var(--teal-500)">Talk</span></span>
+      <span class="brand-version">v2.5</span>
+    </div>
+    
+    <div class="topbar-center">
+      <div class="tab-container">
+        <button class="tab-btn active" id="tab-analysis" onclick="showTab('analysis')">🫀 Análisis Paciente</button>
+        <button class="tab-btn" id="tab-comparison" onclick="showTab('comparison')">📊 Comparativa de Modelos</button>
+      </div>
+    </div>
+
+    <div class="topbar-right topbar-users">
+      <div class="user-chip">Juan Fernando Agudelo</div>
+      <div class="user-chip">Diego Santos</div>
+      <div class="user-chip">Jose Fernando Gomez</div>
+    </div>
+  </header>
+
+  <!-- 🧱 ESTRUCTURA GLOBAL -->
+  <div class="app-container">
+    
+    <!-- VISTA PRINCIPAL: GRID TRIDIMENSIONAL -->
+    <div class="app-grid" id="main-app-grid">
+      
+      <!-- 📋 PANEL IZQUIERDO — FORMULARIO DE ENTRADA -->
+      <section class="panel panel-form">
+        <div class="panel-header">
+          <h2>🫀 Datos del Paciente</h2>
+          <p>Evaluación cardiovascular · 11 variables</p>
+        </div>
+
+        <form id="cardio-form" onsubmit="event.preventDefault(); runAnalysis();">
+          
+          <!-- SECCIÓN 1: Datos Demográficos -->
+          <div class="form-section">
+            <div class="form-section-title">Demografía</div>
+            
+            <div class="form-group">
+              <label class="field-label" for="age">Edad</label>
+              <div class="number-input-container">
+                <button type="button" class="btn-step" id="btn-age-dec" onclick="stepValue('age', -1)">−</button>
+                <input type="number" id="age" value="45" min="18" max="100" readonly>
+                <button type="button" class="btn-step" id="btn-age-inc" onclick="stepValue('age', 1)">+</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="sex">Sexo</label>
+              <select id="sex" class="field-input">
+                <option value="M">Masculino (M)</option>
+                <option value="F">Femenino (F)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 2: Signos Vitales -->
+          <div class="form-section">
+            <div class="form-section-title">Signos Vitales</div>
+            
+            <div class="form-group">
+              <label class="field-label" for="rbp">Presión Arterial (mmHg)</label>
+              <div class="number-input-container">
+                <button type="button" class="btn-step" id="btn-rbp-dec" onclick="stepValue('rbp', -1)">−</button>
+                <input type="number" id="rbp" value="120" min="80" max="200" readonly>
+                <button type="button" class="btn-step" id="btn-rbp-inc" onclick="stepValue('rbp', 1)">+</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="mhr">FC Máxima Alcanzada</label>
+              <div class="number-input-container">
+                <button type="button" class="btn-step" id="btn-mhr-dec" onclick="stepValue('mhr', -1)">−</button>
+                <input type="number" id="mhr" value="150" min="60" max="220" readonly>
+                <button type="button" class="btn-step" id="btn-mhr-inc" onclick="stepValue('mhr', 1)">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 3: Perfil Metabólico -->
+          <div class="form-section">
+            <div class="form-section-title">Metabolismo</div>
+
+            <div class="form-group">
+              <label class="field-label" for="chol">Colesterol (mg/dl)</label>
+              <div class="number-input-container">
+                <button type="button" class="btn-step" id="btn-chol-dec" onclick="stepValue('chol', -1)">−</button>
+                <input type="number" id="chol" value="200" min="100" max="400" readonly>
+                <button type="button" class="btn-step" id="btn-chol-inc" onclick="stepValue('chol', 1)">+</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="fbs">Azúcar en Ayunas > 120</label>
+              <select id="fbs" class="field-input">
+                <option value="No">No (≤ 120 mg/dl)</option>
+                <option value="Yes">Yes (> 120 mg/dl)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 4: Evaluación Clínica -->
+          <div class="form-section">
+            <div class="form-section-title">Evaluación Clínica</div>
+
+            <div class="form-group">
+              <label class="field-label" for="cp">Tipo de Dolor de Pecho</label>
+              <select id="cp" class="field-input">
+                <option value="ATA">Angina Típica (ATA)</option>
+                <option value="NAP">Dolor No Anginoso (NAP)</option>
+                <option value="ASY">Asintomático (ASY)</option>
+                <option value="TA">Angina Atípica (TA)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="recg">Resultado ECG Basal</label>
+              <select id="recg" class="field-input">
+                <option value="Normal">Normal</option>
+                <option value="ST">Alteraciones de onda ST-T (ST)</option>
+                <option value="LVH">Hipertrofia Ventricular Izq (LVH)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="exang">Angina por Ejercicio</label>
+              <select id="exang" class="field-input">
+                <option value="N">No (N)</option>
+                <option value="Y">Sí (Y)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 5: Hallazgos ECG -->
+          <div class="form-section">
+            <div class="form-section-title">Hallazgos ECG</div>
+
+            <div class="form-group">
+              <label class="field-label">Depresión del ST (Oldpeak)</label>
+              <div class="slider-container">
+                <input type="range" id="oldpeak" class="slider-input" min="0.0" max="6.2" step="0.1" value="1.0" oninput="updateOldpeakDisplay()">
+                <span id="oldpeak-val" class="value-badge">1.0</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="slope">Pendiente del ST</label>
+              <select id="slope" class="field-input">
+                <option value="Up">Ascendente (Up)</option>
+                <option value="Flat">Plana (Flat)</option>
+                <option value="Down">Descendente (Down)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Botón de acción principal -->
+          <button type="submit" class="btn-analyze" id="btn-submit">
+            <span>Iniciar Análisis Cardiovascular</span>
+          </button>
+        </form>
+
+        <!-- Panel Informativo Acordeón -->
+        <div class="protocol-accordion" id="accordion">
+          <button class="protocol-trigger" onclick="toggleAccordion()">
+            📋 Protocolo de Análisis Cardiovascular
+          </button>
+          <div class="protocol-content">
+            <ul class="protocol-list">
+              <li>Evaluación de 11 factores de riesgo cardiovascular.</li>
+              <li>Procesamiento vía Random Forest (88.04%).</li>
+              <li>Contraste con base de datos especializada.</li>
+              <li>Generación de informe asistido por IA.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 📊 PANEL CENTRAL — CLASIFICACIÓN Y GRÁFICA -->
+      <main class="panel panel-main">
+        <div class="panel-header">
+          <h2>📊 Resultados del Análisis</h2>
+          <p>Motor VitalTalk v2.5 · Random Forest</p>
+        </div>
+
+        <!-- Card de Clasificación -->
+        <section class="result-card" id="result-card">
+          <div class="result-empty" id="result-empty">
+            <div class="result-empty-icon">🫀</div>
+            <div class="result-empty-title">Ingresa los datos y pulsa Analizar</div>
+            <p style="font-size:0.85rem; margin-top:6px; opacity:0.7;">Establece los parámetros demográficos y clínicos en el panel de la izquierda.</p>
+          </div>
+          
+          <div class="result-active" id="result-active" style="display: none;">
+            <span class="result-label">Diagnóstico de Clasificación</span>
+            <h3 id="result-status" class="result-safe">SIN RIESGO</h3>
+            <span class="result-confidence" id="result-confidence-text">Confianza: 00.00%</span>
+            
+            <div class="confidence-bar-track">
+              <div class="confidence-bar-fill" id="confidence-bar-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card del Gráfico -->
+        <section class="chart-card">
+          <div class="chart-title">Distribución de Probabilidad</div>
+          <div style="position: relative; height: 200px; width: 100%;">
+            <canvas id="probabilityChart"></canvas>
+          </div>
+        </section>
+      </main>
+
+      <!-- 📄 PANEL DERECHO — INFORME CLÍNICO INTELIGENTE -->
+      <aside class="panel panel-report">
+        <div class="report-panel-container">
+          <div class="panel-header">
+            <h2>📋 Informe Clínico Inteligente</h2>
+            <p id="report-subtitle">Esperando inicio del análisis cardiológico...</p>
+          </div>
+
+          <!-- Estado Vacío -->
+          <div class="report-empty-placeholder" id="report-empty">
+            <div class="report-empty-placeholder-icon">🔬</div>
+            <div class="report-empty-placeholder-title">Sin análisis activo</div>
+            <div class="report-empty-placeholder-text">Complete el formulario y presione "Iniciar Análisis" para generar el informe diagnóstico y de sistema experto.</div>
+          </div>
+
+          <!-- Contenido Activo del Informe -->
+          <div class="report-active-content" id="report-active">
+            <div class="report-header-desc" id="report-meta-text">Analizado para: M, 45 años | Confianza: 0.00%</div>
+            
+            <!-- Aquí se inyectan las secciones clínicas -->
+            <div id="report-findings"></div>
+
+            <!-- Recomendación VitalTalk Destacada -->
+            <div class="recommendation-box">
+              <div class="recommendation-header">
+                <span>💡</span> Recomendación VitalTalk
+              </div>
+              <div class="recommendation-text" id="report-recommendation">
+                MANTENIMIENTO: Continúe con su régimen actual. Se sugiere una re-evaluación en 12 meses o ante la aparición de nuevos síntomas.
+              </div>
+            </div>
+
+            <!-- Disclaimer final -->
+            <div class="disclaimer">
+              Este informe es una interpretación estadística generada por el motor de VitalTalk v2.5. <strong>NO REEMPLAZA EL CRITERIO DE UN MÉDICO COLEGIADO.</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- 📊 COMPARATIVA DE MODELOS (PANTALLA COMPLETA) -->
+    <div id="comparison-view" style="display: none; padding: 32px; background: var(--bg); overflow: auto; flex: 1;">
+      
+      <!-- Botón para volver -->
+      <button class="btn-back" onclick="showTab('analysis')">
+        ← Volver al Análisis
+      </button>
+
+      <!-- Cabecera del panel -->
+      <div class="comparison-header">
+        <h1>🧠 Comparativa de Modelos de Machine Learning</h1>
+        <p>Dataset: heart.csv · 918 registros · División 80% Train / 20% Test · 5 modelos evaluados</p>
+      </div>
+
+      <!-- BLOQUE 1 — Banner del Mejor Modelo -->
+      <div class="best-model-banner">
+        <div class="banner-left">
+          <span class="banner-trophy">🏆</span>
+          <div>
+            <div class="banner-badge">MEJOR MODELO</div>
+            <h2 class="banner-title">Random Forest</h2>
+            <div class="banner-sub">Recomendado para uso en producción</div>
+          </div>
+        </div>
+        <div class="banner-center">88.04%</div>
+        <div class="banner-right">
+          <div class="banner-meta-badge">
+            <span>✓</span> Supera meta del 88%
+          </div>
+          <div class="banner-params-text">n_estimators=100 · random_state=42</div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 2 — Cards de los 5 Modelos -->
+      <div class="models-grid">
+        <!-- Árbol de Decisión -->
+        <div class="model-card">
+          <div class="model-card-icon">🌳</div>
+          <h3 class="model-card-name">Árbol de Decisión</h3>
+          <div class="model-card-acc" style="color: #94A3B8;">81.52%</div>
+          <div class="model-card-progress">
+            <div class="model-card-progress-fill" style="width: 81.52%; background-color: #94A3B8;"></div>
+          </div>
+          <span class="model-card-badge meta">Meta: 88%</span>
+        </div>
+
+        <!-- Random Forest -->
+        <div class="model-card mejor">
+          <div class="model-card-icon">🌲</div>
+          <h3 class="model-card-name">Random Forest</h3>
+          <div class="model-card-acc" style="color: #00BCD4;">88.04%</div>
+          <div class="model-card-progress">
+            <div class="model-card-progress-fill" style="width: 88.04%; background-color: #00BCD4;"></div>
+          </div>
+          <span class="model-card-badge success">✓ Meta superada</span>
+        </div>
+
+        <!-- KNN -->
+        <div class="model-card">
+          <div class="model-card-icon">📍</div>
+          <h3 class="model-card-name">KNN</h3>
+          <div class="model-card-acc" style="color: #60A5FA;">83.70%</div>
+          <div class="model-card-progress">
+            <div class="model-card-progress-fill" style="width: 83.70%; background-color: #60A5FA;"></div>
+          </div>
+          <span class="model-card-badge meta">Meta: 88%</span>
+        </div>
+
+        <!-- Regresión Logística -->
+        <div class="model-card">
+          <div class="model-card-icon">📈</div>
+          <h3 class="model-card-name">Regresión Logística</h3>
+          <div class="model-card-acc" style="color: #818CF8;">85.87%</div>
+          <div class="model-card-progress">
+            <div class="model-card-progress-fill" style="width: 85.87%; background-color: #818CF8;"></div>
+          </div>
+          <span class="model-card-badge meta">Meta: 88%</span>
+        </div>
+
+        <!-- SVM -->
+        <div class="model-card">
+          <div class="model-card-icon">⚡</div>
+          <h3 class="model-card-name">SVM</h3>
+          <div class="model-card-acc" style="color: #34D399;">86.96%</div>
+          <div class="model-card-progress">
+            <div class="model-card-progress-fill" style="width: 86.96%; background-color: #34D399;"></div>
+          </div>
+          <span class="model-card-badge meta">Meta: 88%</span>
+        </div>
+      </div>
+
+      <!-- BLOQUE 3 Y 4 — Layout de Gráficos de Alto Nivel -->
+      <div class="scientific-grid">
+        
+        <!-- Gráfica 1: Comparativa de Exactitud -->
+        <div class="scientific-card">
+          <div class="scientific-card-title">Exactitud por Modelo · Meta del Taller: 88%</div>
+          <div style="position: relative; height: 320px; width: 100%;">
+            <canvas id="accuracyComparisonChart"></canvas>
+          </div>
+          <div class="graph-desc">Comparativa del porcentaje de aciertos en el conjunto de prueba para los 5 modelos de aprendizaje automático entrenados.</div>
+        </div>
+
+        <!-- Gráfica 2: Curva de Aprendizaje de Random Forest -->
+        <div class="scientific-card">
+          <div class="scientific-card-title">Curva de Aprendizaje · Random Forest (Validación Cruzada CV=5)</div>
+          <div style="position: relative; height: 320px; width: 100%;">
+            <canvas id="learningCurveChart"></canvas>
+          </div>
+          <div class="graph-desc">La curva de validación converge hacia el 88% a medida que aumentan los registros de entrenamiento, indicando un modelo estable sin sobreajuste severo.</div>
+        </div>
+
+      </div>
+
+      <!-- BLOQUE 5 — Matriz de Confusión -->
+      <div class="scientific-grid-split">
+        
+        <div class="scientific-card" style="display: flex; flex-direction: column; justify-content: center;">
+          <div class="scientific-card-title">Matriz de Confusión · Random Forest · Conjunto de Prueba (20%)</div>
+          
+          <div class="confusion-matrix">
+            <div class="cm-axis-y">Valor Real</div>
+            <table class="cm-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th class="cm-pred-label">Pred: Sano</th>
+                  <th class="cm-pred-label">Pred: Enfermo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cm-real-label">Real: Sano</td>
+                  <td class="cm-cell cm-tn">72<br><span>Verdadero Negativo</span></td>
+                  <td class="cm-cell cm-fp">13<br><span>Falso Positivo</span></td>
+                </tr>
+                <tr>
+                  <td class="cm-real-label">Real: Enfermo</td>
+                  <td class="cm-cell cm-fn">9<br><span>Falso Negativo</span></td>
+                  <td class="cm-cell cm-tp">90<br><span>Verdadero Positivo</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="cm-axis-x">Valor Predicho</div>
+          </div>
+
+          <!-- Métricas Derivadas -->
+          <div class="metrics-container">
+            <div class="metric-chip teal">
+              <span class="metric-chip-label">Exactitud:</span>
+              <span class="metric-chip-val">88.04%</span>
+            </div>
+            <div class="metric-chip green">
+              <span class="metric-chip-label">Precisión:</span>
+              <span class="metric-chip-val">87.4%</span>
+            </div>
+            <div class="metric-chip blue">
+              <span class="metric-chip-label">Sensibilidad (Recall):</span>
+              <span class="metric-chip-val">90.9%</span>
+            </div>
+            <div class="metric-chip purple">
+              <span class="metric-chip-label">Especificidad:</span>
+              <span class="metric-chip-val">84.7%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 6 — Conclusión Técnica -->
+        <div class="conclusion-card" style="margin-top: 0; display: flex; flex-direction: column; justify-content: center;">
+          <div class="conclusion-title">
+            <span>🏆</span> Conclusión del Entrenamiento
+          </div>
+          <div class="conclusion-body">
+            <p>
+              <strong>Random Forest</strong> fue seleccionado como el modelo óptimo para VitalTalk con una exactitud del <strong>88.04%</strong>, superando la meta establecida del 88%. Este modelo opera mediante el consenso de múltiples árboles de decisión: cada árbol emite un "voto" y el resultado final es el promedio ponderado de todos los votos, lo que lo hace más robusto y menos propenso al sobreajuste que un árbol individual.
+            </p>
+            <div class="conclusion-params">
+              · n_estimators = 100 árboles<br>
+              · División: 80% entrenamiento / 20% prueba<br>
+              · random_state = 42 (reproducibilidad garantizada)<br>
+              · Variables procesadas: 11 características<br>
+              · Dataset: heart.csv (918 registros clínicos)
+            </div>
+            <p style="font-size:0.8rem; color: var(--teal-700); font-weight: 600; margin-top:14px; display:flex; align-items:center; gap:6px;">
+              <span>✓</span> Este modelo está activo en el motor de análisis de VitalTalk v2.5
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // --- CONTROL DE PESTAÑAS (TABS) ---
+    function showTab(tabName) {
+      const mainGrid = document.getElementById('main-app-grid');
+      const compView = document.getElementById('comparison-view');
+      const tabAnalysis = document.getElementById('tab-analysis');
+      const tabComparison = document.getElementById('tab-comparison');
+
+      if (tabName === 'analysis') {
+        mainGrid.style.display = 'flex';
+        compView.style.display = 'none';
+        tabAnalysis.classList.add('active');
+        tabComparison.classList.remove('active');
+      } else {
+        mainGrid.style.display = 'none';
+        compView.style.display = 'block';
+        tabAnalysis.classList.remove('active');
+        tabComparison.classList.add('active');
+        
+        // Renderizar los gráficos científicos al mostrar la comparativa
+        setTimeout(() => {
+          renderComparisonCharts();
+        }, 100);
+      }
+    }
+
+    // --- CONTROL DE INCREMENTO / DECREMENTO CON LÍMITES ---
+    const limits = {
+      age: { min: 18, max: 100, step: 1 },
+      rbp: { min: 80, max: 200, step: 5 },
+      mhr: { min: 60, max: 220, step: 5 },
+      chol: { min: 100, max: 400, step: 10 }
+    };
+
+    function stepValue(id, direction) {
+      const input = document.getElementById(id);
+      let val = parseInt(input.value, 10);
+      const limit = limits[id];
+      
+      val += direction * limit.step;
+      
+      // Aplicar restricciones
+      if (val < limit.min) val = limit.min;
+      if (val > limit.max) val = limit.max;
+      
+      input.value = val;
+      updateButtonStates(id);
+    }
+
+    function updateButtonStates(id) {
+      const input = document.getElementById(id);
+      const val = parseInt(input.value, 10);
+      const limit = limits[id];
+      
+      const btnDec = document.getElementById(`btn-${id}-dec`);
+      const btnInc = document.getElementById(`btn-${id}-inc`);
+      
+      if (btnDec) btnDec.disabled = (val <= limit.min);
+      if (btnInc) btnInc.disabled = (val >= limit.max);
+    }
+
+    // Inicializar estado de botones demográficos
+    Object.keys(limits).forEach(updateButtonStates);
+
+    // --- SLIDER INTERACTIVO DE OLDPEAK ---
+    function updateOldpeakDisplay() {
+      const slider = document.getElementById('oldpeak');
+      const badge = document.getElementById('oldpeak-val');
+      badge.textContent = parseFloat(slider.value).toFixed(1);
+    }
+
+    // --- INTERACTIVIDAD DEL ACORDEÓN ---
+    function toggleAccordion() {
+      const accordion = document.getElementById('accordion');
+      accordion.classList.toggle('active');
+    }
+
+    // --- GRÁFICA DE PROBABILIDADES CON CHART.JS (VISTA PRINCIPAL) ---
+    let myChart = null;
+    function initChart(probNormal = 0.5, probEnfermo = 0.5) {
+      const ctx = document.getElementById('probabilityChart').getContext('2d');
+      if (myChart) {
+        myChart.destroy();
+      }
+      myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Sin Riesgo (Normal)', 'Con Riesgo (Enfermo)'],
+          datasets: [{
+            data: [probNormal * 100, probEnfermo * 100],
+            backgroundColor: ['#10B981', '#EF4444'],
+            borderRadius: 8,
+            barThickness: 32
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#FFFFFF',
+              titleColor: '#0F172A',
+              bodyColor: '#64748B',
+              borderColor: '#E2E8F0',
+              borderWidth: 1,
+              padding: 12,
+              boxPadding: 4,
+              shadowColor: 'rgba(0,0,0,0.05)',
+              callbacks: {
+                label: function(context) {
+                  return ` ${context.parsed.x.toFixed(2)}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { display: false },
+              ticks: {
+                callback: function(value) { return value + '%'; },
+                font: { family: 'DM Mono', size: 10 },
+                color: '#94A3B8'
+              },
+              border: { display: false }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                font: { family: 'Inter', weight: '600', size: 11 },
+                color: '#64748B'
+              },
+              border: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // Inicializar gráfica vacía
+    initChart(0.5, 0.5);
+
+    // --- GRÁFICAS DE COMPARATIVA CIENTÍFICA (PESTAÑA COMPARATIVA) ---
+    let accuracyChart = null;
+    let learningChart = null;
+
+    function renderComparisonCharts() {
+      // 1. Gráfica de barras vertical de exactitud por modelo con línea de meta en 88%
+      const accCtx = document.getElementById('accuracyComparisonChart').getContext('2d');
+      if (accuracyChart) {
+        accuracyChart.destroy();
+      }
+      accuracyChart = new Chart(accCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Árbol de Decisión', 'Random Forest', 'KNN', 'Reg. Logística', 'SVM'],
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Exactitud (%)',
+              data: [81.52, 88.04, 83.70, 85.87, 86.96],
+              backgroundColor: ['#94A3B8', '#00BCD4', '#60A5FA', '#818CF8', '#34D399'],
+              borderRadius: 8,
+              borderSkipped: false,
+              order: 2
+            },
+            {
+              type: 'line',
+              label: 'Meta del Taller (88%)',
+              data: [88, 88, 88, 88, 88],
+              borderColor: '#EF4444',
+              borderWidth: 2.5,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              pointHoverRadius: 0,
+              fill: false,
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                filter: function(item) {
+                  // Mostrar solo la etiqueta de Meta
+                  return item.text === 'Meta del Taller (88%)';
+                },
+                font: { size: 11, weight: 'bold' },
+                color: '#EF4444'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#FFFFFF',
+              titleColor: '#0F172A',
+              bodyColor: '#64748B',
+              borderColor: '#E2E8F0',
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: function(context) {
+                  return ` ${context.dataset.label}: ${context.parsed.y.toFixed(2)}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 70,
+              max: 100,
+              ticks: {
+                callback: function(value) { return value + '%'; },
+                font: { family: 'DM Mono', size: 11 }
+              },
+              grid: { color: '#F0F4F8' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', weight: '600', size: 11 } }
+            }
+          }
+        }
+      });
+
+      // 2. Gráfica de línea de Curva de Aprendizaje de Random Forest
+      const learnCtx = document.getElementById('learningCurveChart').getContext('2d');
+      if (learningChart) {
+        learningChart.destroy();
+      }
+      const trainSizes = [74, 221, 368, 515, 662];
+      learningChart = new Chart(learnCtx, {
+        type: 'line',
+        data: {
+          labels: trainSizes.map(n => n + ' registros'),
+          datasets: [
+            {
+              label: 'Entrenamiento',
+              data: [100.0, 99.2, 98.7, 98.5, 98.3],
+              borderColor: '#F59E0B',
+              backgroundColor: 'rgba(245, 158, 11, 0.08)',
+              borderWidth: 2.5,
+              pointRadius: 5,
+              pointBackgroundColor: '#F59E0B',
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: 'Validación (CV)',
+              data: [79.5, 83.2, 85.6, 87.1, 88.0],
+              borderColor: '#10B981',
+              backgroundColor: 'rgba(16, 185, 129, 0.08)',
+              borderWidth: 2.5,
+              pointRadius: 5,
+              pointBackgroundColor: '#10B981',
+              fill: true,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 12 }, color: '#334155' }
+            },
+            tooltip: {
+              backgroundColor: '#FFFFFF',
+              titleColor: '#0F172A',
+              bodyColor: '#64748B',
+              borderColor: '#E2E8F0',
+              borderWidth: 1
+            }
+          },
+          scales: {
+            y: {
+              min: 70,
+              max: 105,
+              ticks: {
+                callback: function(value) { return value + '%'; },
+                font: { family: 'DM Mono', size: 11 }
+              },
+              grid: { color: '#F0F4F8' }
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // --- MOTOR DE DIAGNÓSTICO CLÍNICO LOCAL (SISTEMA EXPERTO) ---
+    function buildClinicalReport(prediction, probabilities, input_data) {
+      const sections = {
+        hemodinamica: [],
+        metabolismo: [],
+        sintomatologia: [],
+        electrocardiografia: []
+      };
+
+      const rbp = input_data.RestingBP;
+      const chol = input_data.Cholesterol;
+      const cp = input_data.ChestPainType;
+      const exang = input_data.ExerciseAngina;
+      const oldpeak = input_data.Oldpeak;
+      const slope = input_data.ST_Slope;
+      const recg = input_data.RestingECG;
+      const fbs = input_data.FastingBS;
+
+      // 1. Hemodinámica
+      if (rbp >= 140) {
+        sections.hemodinamica.push({
+          type: 'danger',
+          title: `Hipertensión Estadio 2 (${rbp} mmHg)`,
+          text: 'Presión arterial significativamente elevada. Aumenta el riesgo de daño orgánico y eventos coronarios agudos.'
+        });
+      } else if (rbp >= 130) {
+        sections.hemodinamica.push({
+          type: 'warning',
+          title: `Hipertensión Estadio 1 (${rbp} mmHg)`,
+          text: 'Presión limítrofe que requiere intervención en el estilo de vida.'
+        });
+      } else {
+        sections.hemodinamica.push({
+          type: 'safe',
+          title: 'Presión Arterial Normal Basal',
+          text: `Presión sistólica registrada de ${rbp} mmHg se encuentra en rangos óptimos.`
+        });
+      }
+
+      // 2. Metabolismo
+      if (chol >= 240) {
+        sections.metabolismo.push({
+          type: 'danger',
+          title: `Hipercolesterolemia (${chol} mg/dl)`,
+          text: 'Nivel de colesterol alto. Favorece la aterosclerosis y obstrucción de arterias coronarias.'
+        });
+      } else if (chol >= 200) {
+        sections.metabolismo.push({
+          type: 'warning',
+          title: `Colesterol Evaluado (${chol} mg/dl)`,
+          text: 'Nivel por encima de lo deseable. Se sugiere revisión de dieta.'
+        });
+      } else {
+        sections.metabolismo.push({
+          type: 'safe',
+          title: 'Perfil de Lípidos Favorable',
+          text: `Colesterol total de ${chol} mg/dl dentro del rango preventivo recomendado.`
+        });
+      }
+
+      if (fbs === 1) {
+        sections.metabolismo.push({
+          type: 'warning',
+          title: 'Desequilibrio Glucémico basal',
+          text: 'Glucosa en ayunas > 120 mg/dl. La diabetes es un multiplicador de riesgo cardiovascular.'
+        });
+      }
+
+      // 3. Sintomatología
+      if (cp === 'ASY') {
+        sections.sintomatologia.push({
+          type: 'danger',
+          title: 'Isquemia Silenciosa Detectada',
+          text: 'El dolor de pecho tipo asintomático es común en pacientes con diabetes o enfermedad coronaria avanzada.'
+        });
+      } else {
+        const cpNames = { ATA: 'Angina Típica', NAP: 'Dolor No Anginoso', TA: 'Angina Atípica' };
+        sections.sintomatologia.push({
+          type: 'info',
+          title: `Reporte de Sintomatología: ${cpNames[cp] || cp}`,
+          text: 'Dolor torácico clasificado como síntoma a evaluar conjuntamente con el ECG.'
+        });
+      }
+
+      if (exang === 'Y') {
+        sections.sintomatologia.push({
+          type: 'danger',
+          title: 'Angina Inducida por Esfuerzo Físico',
+          text: 'La presencia de dolor durante el esfuerzo es un indicador directo de insuficiencia de flujo sanguíneo al miocardio.'
+        });
+      }
+
+      // 4. Electrocardiografía (ECG)
+      if (oldpeak >= 2.0) {
+        sections.electrocardiografia.push({
+          type: 'danger',
+          title: `Depresión Severa del ST (${oldpeak.toFixed(1)})`,
+          text: 'Sugiere una isquemia subendocárdica significativa durante el estrés físico.'
+        });
+      } else if (oldpeak > 0.5) {
+        sections.electrocardiografia.push({
+          type: 'warning',
+          title: `Alteración Moderada del ST (${oldpeak.toFixed(1)})`,
+          text: 'Se observa una desviación leve/moderada que amerita seguimiento clínico.'
+        });
+      }
+
+      if (slope === 'Down') {
+        sections.electrocardiografia.push({
+          type: 'danger',
+          title: 'Pendiente del ST Descendente (Down)',
+          text: 'Este patrón electrocardiográfico post-esfuerzo tiene una alta correlación con enfermedad de múltiples vasos.'
+        });
+      }
+
+      if (recg !== 'Normal') {
+        sections.electrocardiografia.push({
+          type: 'warning',
+          title: `Anomalía en Reposo registrada: ${recg}`,
+          text: `El ECG basal muestra signos de ${recg === 'LVH' ? 'hipertrofia ventricular izquierda (LVH)' : 'anomalías de onda ST-T'}.`
+        });
+      }
+
+      // Generar el código HTML del reporte de forma dinámica y estructurada
+      let reportHTML = '';
+
+      const sectionMetadata = [
+        { key: 'hemodinamica', title: 'PERFIL HEMODINÁMICO', icon: '🩸' },
+        { key: 'metabolismo', title: 'FACTORES METABÓLICOS', icon: '🧪' },
+        { key: 'sintomatologia', title: 'SINTOMATOLOGÍA Y ESFUERZO', icon: '💗' },
+        { key: 'electrocardiografia', title: 'HALLAZGOS ECG', icon: '📉' }
+      ];
+
+      sectionMetadata.forEach(sec => {
+        if (sections[sec.key] && sections[sec.key].length > 0) {
+          reportHTML += `
+            <div class="report-section-header">
+              <span class="section-icon">${sec.icon}</span>
+              <span class="section-title">${sec.title}</span>
+            </div>
+          `;
+          
+          sections[sec.key].forEach(item => {
+            const classMap = {
+              danger: 'finding-danger',
+              warning: 'finding-warning',
+              safe: 'finding-safe',
+              info: 'finding-info'
+            };
+            const iconMap = {
+              danger: '🚩',
+              warning: '⚠️',
+              safe: '✨',
+              info: 'ℹ️'
+            };
+            reportHTML += `
+              <div class="finding-item ${classMap[item.type]}">
+                <span class="finding-icon">${iconMap[item.type]}</span>
+                <div class="finding-body">
+                  <span class="finding-title">${item.title}:</span>
+                  <span class="finding-text">${item.text}</span>
+                </div>
+              </div>
+            `;
+          });
+        }
+      });
+
+      return reportHTML;
+    }
+
+    // --- PROCESAMIENTO Y LLAMADO A LA API FLASK ---
+    async function runAnalysis() {
+      const btnSubmit = document.getElementById('btn-submit');
+      const originalText = btnSubmit.innerHTML;
+      
+      // Mostrar Spinner y deshabilitar botón
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = `<span class="spinner"></span> <span>Procesando...</span>`;
+
+      // Obtener todos los parámetros de entrada
+      const ageVal = parseInt(document.getElementById('age').value, 10);
+      const sexVal = document.getElementById('sex').value;
+      const rbpVal = parseInt(document.getElementById('rbp').value, 10);
+      const mhrVal = parseInt(document.getElementById('mhr').value, 10);
+      const cholVal = parseInt(document.getElementById('chol').value, 10);
+      const fbsVal = document.getElementById('fbs').value;
+      const cpVal = document.getElementById('cp').value;
+      const recgVal = document.getElementById('recg').value;
+      const exangVal = document.getElementById('exang').value;
+      const oldpeakVal = parseFloat(document.getElementById('oldpeak').value);
+      const slopeVal = document.getElementById('slope').value;
+
+      const input_json = {
+        Age: ageVal,
+        Sex: sexVal,
+        ChestPainType: cpVal,
+        RestingBP: rbpVal,
+        Cholesterol: cholVal,
+        FastingBS: fbsVal === "Yes" ? 1 : 0,
+        RestingECG: recgVal,
+        MaxHR: mhrVal,
+        ExerciseAngina: exangVal,
+        Oldpeak: oldpeakVal,
+        ST_Slope: slopeVal
+      };
+
+      try {
+        const response = await fetch('/predict_heart', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(input_json)
+        });
+
+        if (!response.ok) {
+          throw new Error('Error al conectar con la API de predicciones.');
+        }
+
+        const data = await response.json();
+
+        // --- RENDERIZACIÓN DE PANEL CENTRAL: CLASIFICACIÓN ---
+        document.getElementById('result-empty').style.display = 'none';
+        const activeResult = document.getElementById('result-active');
+        activeResult.style.display = 'block';
+
+        const statusEl = document.getElementById('result-status');
+        const confTextEl = document.getElementById('result-confidence-text');
+        const barFillEl = document.getElementById('confidence-bar-fill');
+        const resultCard = document.getElementById('result-card');
+
+        const prediction = data.prediction;
+        const confidence = Math.max(...data.probabilities) * 100;
+        
+        // Estilos según el prediagnóstico
+        if (prediction === 1) {
+          statusEl.textContent = 'CON RIESGO';
+          statusEl.className = 'result-risk';
+          confTextEl.textContent = `Confianza: ${confidence.toFixed(2)}%`;
+          barFillEl.className = 'confidence-bar-fill risk';
+          resultCard.className = 'result-card risk';
+        } else {
+          statusEl.textContent = 'SIN RIESGO';
+          statusEl.className = 'result-safe';
+          confTextEl.textContent = `Confianza: ${confidence.toFixed(2)}%`;
+          barFillEl.className = 'confidence-bar-fill safe';
+          resultCard.className = 'result-card safe';
+        }
+
+        // Animar la barra de confianza
+        setTimeout(() => {
+          barFillEl.style.width = `${confidence}%`;
+        }, 100);
+
+        // Actualizar la Gráfica de Barras de la Vista de Análisis
+        initChart(data.probabilities[0], data.probabilities[1]);
+
+        // --- RENDERIZACIÓN DE PANEL DERECHO: INFORME CLÍNICO INTELIGENTE ---
+        document.getElementById('report-empty').style.display = 'none';
+        document.getElementById('report-active').style.display = 'block';
+
+        // Títulos principales
+        const sexName = sexVal === 'M' ? 'Masculino' : 'Femenino';
+        document.getElementById('report-subtitle').textContent = `ESTADO: ${prediction === 1 ? 'RIESGO DETECTADO' : 'SIN RIESGO APARENTE'}`;
+        document.getElementById('report-meta-text').textContent = `Analizado para: ${sexName}, ${ageVal} años | Confianza: ${confidence.toFixed(2)}%`;
+
+        // Generar y RENDERIZAR CORRECTAMENTE EL HTML (CORRIGE EL BUG DEL CÓDIGO HTML EN TEXTO PLANO)
+        const reportHTML = buildClinicalReport(prediction, data.probabilities, input_json);
+        document.getElementById('report-findings').innerHTML = reportHTML;
+
+        // Recomendación especial de VitalTalk
+        const recTextEl = document.getElementById('report-recommendation');
+        if (prediction === 1) {
+          recTextEl.innerHTML = `<strong>ATENCIÓN PRIORITARIA:</strong> Se recomienda encarecidamente una evaluación presencial con cardiología para realizar un ecocardiograma Doppler y prueba de esfuerzo nuclear.`;
+        } else {
+          recTextEl.innerHTML = `<strong>MANTENIMIENTO:</strong> Continúe con su régimen actual. Se sugiere una re-evaluación en 12 meses o ante la aparición de nuevos síntomas.`;
+        }
+
+      } catch (err) {
+        alert('Error en el análisis: ' + err.message);
+      } finally {
+        // Restaurar estado del botón
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = originalText;
+      }
+    }
+  </script>
+</body>
+</html>

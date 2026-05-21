@@ -1,0 +1,166 @@
+{
+  "name": "14.2,20.1,90.0,600.0",
+  "pinned": false,
+  "createdAt": 1778285903702,
+  "preset": "",
+  "tokenCount": 306,
+  "userLastMessagedAt": 1778375733564,
+  "assistantLastMessagedAt": 1778375786002,
+  "systemPrompt": "",
+  "messages": [
+    {
+      "versions": [
+        {
+          "type": "singleStep",
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "14.2,20.1,90.0,600.0,0.1,0.2,0.3,0.1,0.2,0.3,0.05,0.1,1.0,8.0,0.01,0.02,\n0.03,0.01,0.02,0.03,15.0,25.0,100.0,700.0,0.15,0.25,0.35,0.15,0.25,0.35"
+            }
+          ]
+        }
+      ],
+      "currentlySelected": 0
+    },
+    {
+      "versions": [
+        {
+          "type": "multiStep",
+          "role": "assistant",
+          "senderInfo": {
+            "senderName": "phi-3-mini-4k-instruct"
+          },
+          "steps": [
+            {
+              "type": "contentBlock",
+              "stepIdentifier": "1778375743665-0.007824034814145175",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The numbers provided represent various measurements or values that could be related to a scientific experiment involving light refraction and angle measurement for different materials like glasses with varying indices of refraction (n). Each group appears to contain two sets: the first set corresponds to angles in degrees, while the second one contains numerical data likely associated with these angles. These numbers may represent measurements such as intensity or wavelength after passing through a medium at specific incidence and transmission angle pairs denoted by 'θi' for incident angle and 'θt' for transmitted (or refracted) angle respectively in degrees, which are essential to Snell's Law calculations when dealing with light propagation.\n\nFor the given angles 14.2° and 2",
+                  "fromDraftModel": false,
+                  "tokensCount": 153,
+                  "isStructural": false
+                }
+              ],
+              "genInfo": {
+                "indexedModelIdentifier": "matrixportalx/Phi-3-mini-4k-instruct-Q4_K_M-GGUF/phi-3-mini-4k-instruct-q4_k_m.gguf",
+                "identifier": "phi-3-mini-4k-instruct",
+                "loadModelConfig": {
+                  "fields": [
+                    {
+                      "key": "llm.load.llama.cpuThreadPoolSize",
+                      "value": 2
+                    },
+                    {
+                      "key": "llm.load.contextLength",
+                      "value": 250
+                    },
+                    {
+                      "key": "llm.load.llama.flashAttention",
+                      "value": true
+                    },
+                    {
+                      "key": "llm.load.llama.tryDirectIO",
+                      "value": false
+                    },
+                    {
+                      "key": "llm.load.llama.acceleration.offloadRatio",
+                      "value": 0.09375
+                    }
+                  ]
+                },
+                "predictionConfig": {
+                  "fields": [
+                    {
+                      "key": "llm.prediction.promptTemplate",
+                      "value": {
+                        "type": "jinja",
+                        "jinjaPromptTemplate": {
+                          "template": "{% for message in messages %}{% if message['role'] == 'system' %}{{'<|system|>\n' + message['content'] + '<|end|>\n'}}{% elif message['role'] == 'user' %}{{'<|user|>\n' + message['content'] + '<|end|>\n'}}{% elif message['role'] == 'assistant' %}{{'<|assistant|>\n' + message['content'] + '<|end|>\n'}}{% endif %}{% endfor %}{% if add_generation_prompt %}{{ '<|assistant|>\n' }}{% else %}{{ eos_token }}{% endif %}"
+                        },
+                        "stopStrings": []
+                      }
+                    },
+                    {
+                      "key": "llm.prediction.llama.cpuThreads",
+                      "value": 2
+                    },
+                    {
+                      "key": "llm.prediction.tools",
+                      "value": {
+                        "type": "none"
+                      }
+                    }
+                  ]
+                },
+                "stats": {
+                  "stopReason": "userStopped",
+                  "tokensPerSecond": 3.55615470435106,
+                  "numGpuLayers": -1,
+                  "timeToFirstTokenSec": 9.281,
+                  "totalTimeSec": 43.024,
+                  "promptTokensCount": 0,
+                  "predictedTokensCount": 0,
+                  "totalTokensCount": 0
+                }
+              },
+              "defaultShouldIncludeInContext": true,
+              "shouldIncludeInContext": true
+            },
+            {
+              "type": "debugInfoBlock",
+              "stepIdentifier": "1778375785989-0.0463153242066473",
+              "debugInfo": "Conversation naming technique: 'hardcoded'"
+            }
+          ]
+        }
+      ],
+      "currentlySelected": 0
+    }
+  ],
+  "usePerChatPredictionConfig": true,
+  "perChatPredictionConfig": {
+    "fields": []
+  },
+  "clientInput": "",
+  "clientInputFiles": [],
+  "userFilesSizeBytes": 0,
+  "lastUsedModel": {
+    "indexedModelIdentifier": "matrixportalx/Phi-3-mini-4k-instruct-Q4_K_M-GGUF/phi-3-mini-4k-instruct-q4_k_m.gguf",
+    "identifier": "phi-3-mini-4k-instruct",
+    "instanceLoadTimeConfig": {
+      "fields": [
+        {
+          "key": "llm.load.llama.cpuThreadPoolSize",
+          "value": 2
+        },
+        {
+          "key": "llm.load.contextLength",
+          "value": 250
+        },
+        {
+          "key": "llm.load.llama.flashAttention",
+          "value": true
+        },
+        {
+          "key": "llm.load.llama.tryDirectIO",
+          "value": false
+        },
+        {
+          "key": "llm.load.llama.acceleration.offloadRatio",
+          "value": 0.09375
+        }
+      ]
+    },
+    "instanceOperationTimeConfig": {
+      "fields": []
+    }
+  },
+  "notes": [],
+  "plugins": [],
+  "pluginConfigs": {},
+  "disabledPluginTools": [],
+  "looseFiles": []
+}
